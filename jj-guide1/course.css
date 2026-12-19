@@ -75,3 +75,12 @@ nav #plans{color:var(--green);border:1px solid #b4c6bb;padding:0 15px;border-rad
 @media(max-width:400px){.prompt .rowtabs button{padding:10px 8px}.mast nav{gap:11px}.prompt .rowtabs{gap:4px}.work .navrow{gap:6px}.work .navrow .back{font-size:13px}.work .navrow .btn{padding:11px 12px}.subline .saving{font-size:11px}}
 @media(max-width:355px){.mast nav svg{display:none}.mast nav{gap:10px}.signature{font-size:20px}.phase strong{font-size:19px}.prompt .rowtabs button{padding:10px 6px}.drawer .unitlink{padding:11px 7px}.unitlink span{font-size:13px}.chapters button{font-size:11px}}
 
+.prompt .part5{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));max-width:400px}
+.prompt .part5 button,.prompt .part1 button{padding-inline:4px;min-height:44px}
+.prompt .part1{display:grid;grid-template-columns:repeat(3,1fr) 1.34fr;max-width:430px}
+@media(max-width:760px){
+ .handoff{display:flex;flex-direction:column;margin-top:14px}.handoff .takeaway{order:3;border-bottom:0;border-top:1px solid var(--line);margin:20px 0 0;padding-top:15px}
+ .lesson .handoff .btn{margin:6px 0 0}.handoff h2{margin:6px 0}.handoff .micro{margin-top:3px}
+ .work .navrow .back{white-space:nowrap}
+}
+@media(max-width:355px){.prompt .part1 button{font-size:12px}.subline .saving{display:none}.prompt .part5 button{padding-inline:1px}}

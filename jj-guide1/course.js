@@ -42,7 +42,7 @@ const v=(id,o=a)=>esc(val(id,o));
 const has=(ids,o=a)=>ids.every(k=>!!val(k,o));
 function save(){
  try{localStorage.setItem(key,JSON.stringify(a));persistent=true}catch{persistent=false}
- document.querySelectorAll('.saving').forEach(el=>{el.classList.toggle('fail',!persistent);el.textContent=persistent?'Saved in this browser':'Storage unavailable. Download your plan before leaving.'});
+ document.querySelectorAll('.saving').forEach(el=>{el.classList.toggle('fail',!persistent);el.textContent=persistent?(Object.keys(a).some(k=>/^(idea|buyer|reader|moment|tried|paid|result|q|src|gap|method|b|price|offer|proof|A|B|why|history|signal|pref|fit|decision|promise|next|where|reason)/.test(k)&&val(k))?'Saved in this browser':'Saves as you type'):'Storage unavailable. Download your plan before leaving.'});
 }
 function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2500)}
 const models={
@@ -111,22 +111,22 @@ function home(i){
 }
 function lesson(){
  return '<div class="workspace wide"><div class="bar">'+crumb('Video lesson')+'<button data-syllabus class="textlink">View all 6 workshops</button></div><h1>Would a Stranger Pay for Your Book?</h1><div class="lesson"><div><div class="player"><video playsinline preload="metadata" poster="media/teacher.jpg" aria-label="JJ Smith on why strangers buy books"></video><div class="loading" role="status">Loading lesson…</div></div>'+chapterLinks()+'<div class="between"><span class="caption">JJ Smith’s digital twin &nbsp; · &nbsp; 3:25 &nbsp; · &nbsp; Captioned</span>'+see(7,'See the finished plan')+'</div></div>'+
- '<div><div class="takeaway"><b>Listen for the difference</b><p>One reader says, “Sounds great.” Another asks, “What do I put in the blender?” Which one tells you what belongs in the book?</p></div>'+
- cap('Up next &nbsp; / &nbsp; Workshop 1 of 6')+'<h2>Narrow the Idea</h2><p class="lead">List three book ideas. Choose one to test.</p><p>Your pick becomes the first entry in your book plan.</p>'+link('narrow','Narrow the Idea')+'</div></div></div>';
+ '<div class="handoff"><div class="takeaway"><b>Listen for the difference</b><p>“Sounds great” or “What do I put in the blender?” Which response tells you what belongs in the book?</p></div>'+
+ cap('Up next &nbsp; / &nbsp; Workshop 1 of 6')+'<h2>Narrow the Idea</h2><p class="lead">List three book ideas. Choose one to test.</p>'+link('narrow','Narrow the Idea')+'</div></div></div>';
 }
 
 function field(id,label,ph='',kind='input',note=''){
  const props=' id="'+id+'" data-input="'+id+'" placeholder="'+esc(ph)+'"';
- const input=Array.isArray(kind)?'<select id="'+id+'" data-input="'+id+'"><option value="">Choose…</option>'+kind.map(s=>'<option '+(val(id)===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':kind==='text'?'<textarea rows="2"'+props+'>'+esc(a[id])+'</textarea>':'<input'+props+' value="'+esc(a[id])+'">';
+ const input=Array.isArray(kind)?'<select id="'+id+'" data-input="'+id+'"><option value="">Choose…</option>'+kind.map(s=>'<option '+(val(id)===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':(kind==='text'||ph.length>26)?'<textarea rows="2"'+props+'>'+esc(a[id])+'</textarea>':'<input'+props+' value="'+esc(a[id])+'">';
  return '<label class="control"><b>'+esc(label)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+input+'</label>';
 }
-const partNames=[[],['Idea 1','Idea 2','Idea 3','Choose one'],['The reader','The goal'],['Book 1','Book 2','Book 3'],['Two reviews','Your angle'],['A / B','1','2','3','4','5'],['Decision','Next move']];
+const partNames=[[],['Idea 1','Idea 2','Idea 3','Pick one'],['The reader','The goal'],['Book 1','Book 2','Book 3'],['Two reviews','Your angle'],['A / B','1','2','3','4','5'],['Decision','Next move']];
 const partIds=n=>n===5?[0,...five]:all(partNames[n].length);
 function needed(n,j=tab){
  return [[],j===4?['pick']:['idea'+j,'buyer'+j],j===1?['reader','moment']:['tried','paid','result'],bookFields(j),j===1?['q1','src1','q2','src2']:['gap','method'],j?personFields(j):['A','B'],j===1?['decision','reason']:['promise','where','next']][n];
 }
 function tabs(n){
- return (n===5?'<p class="hint readers">Start with A and B. Then choose a reader number.</p>':'')+'<div class="rowtabs" aria-label="Parts of this workshop">'+partIds(n).map((j,index)=>{
+ return (n===5?'<p class="hint readers">Start with A and B. Then choose a reader number.</p>':'')+'<div class="rowtabs part'+n+'" aria-label="Parts of this workshop">'+partIds(n).map((j,index)=>{
  const text=partNames[n][index],done=has(needed(n,j));
  return '<button data-tab="'+j+'" aria-pressed="'+(tab===j)+'" class="'+(tab===j?'sel':done?'filled':'')+'" aria-label="'+(n===5&&j?'Reader '+j:text)+'">'+text+'</button>';
  }).join('')+'</div>';
@@ -171,7 +171,7 @@ function prompt(n){
  }
  const it=ideas[t-1];
  return tabs(n)+'<h2>'+it[0]+'</h2><p class="muted">'+it[1]+'</p>'+
- field('idea'+t,'Your book idea','e.g. '+it[2])+field('buyer'+t,'Who would look for it today?','e.g. '+it[3])+
+ field('idea'+t,'Your book idea',['','e.g. School mornings','e.g. Five easy lunches','e.g. Back to work'][t])+field('buyer'+t,'Who would look for it today?',['','e.g. Rushed parents','e.g. Working parents','e.g. New parents'][t])+
  '<p class="hint">Have a draft? Try three angles on the same book.</p>';
  }
  if(n===2&&t===1)return tabs(n)+'<h2>Who needs this book today?</h2>'+
@@ -305,7 +305,7 @@ function plan(){
  '<div class="sheet"><h2>My work</h2>'+all(6).map(i=>{
  const detail=notes(i,a);
  return '<div class="row"><div class="between"><h3>'+i+'. '+titles[i]+'</h3>'+link(routes[i],detail?'Edit':'Start','textlink')+'</div>'+(detail?'<details><summary>Review my notes</summary><div class="notes">'+detail+'</div></details>':'')+'</div>';
- }).join('')+'</div>'+result('Looking ahead &nbsp; / &nbsp; Guide 2',val('decision')==='Write'?'Use the questions your readers asked to outline your chapters. Guide 2 is outside this sample.':'When you’re ready to write, your readers’ questions become the starting point for your chapters. Guide 2 is outside this sample.')+'</div>';
+ }).join('')+'</div>'+result('Looking ahead &nbsp; / &nbsp; Guide 2',val('decision')==='Write'?'Use the questions your readers asked to outline your chapters. Guide 2 is outside this sample.':'When you’re ready to write, your readers’ questions become the starting point for your chapters. Guide 2 is outside this sample.')+'<button class="textlink" data-syllabus>View the Guide 2 outline</button></div>';
  return html;
 }
 function download(){
@@ -353,7 +353,7 @@ function goPart(n,target){
 function validate(n){
  const missing=needed(n).find(k=>!val(k));
  let message=missing?'Add the missing answer to keep going. The syllabus lets you jump ahead and return later.':'';
- if(n===1&&tab===4&&(!complete(1)||!val('pick')))message='Fill in all three ideas and their readers, then choose one idea to test.';
+ if(n===1&&tab===4&&(!complete(1)||!val('pick')))message=three.every(i=>has(['idea'+i,'buyer'+i]))?'Choose the idea you want to test.':'Add each idea and reader before choosing one.';
  if(n===5&&!tab&&val('A')&&val('A').toLowerCase()===val('B').toLowerCase())message='Give the reader two different descriptions to compare.';
  if(n===1&&tab<4&&val('idea'+tab)&&three.some(j=>j!==tab&&val('idea'+j).toLowerCase()===val('idea'+tab).toLowerCase()))message='Try a different idea or angle so you have a real choice.';
  if(n===3&&val('b'+tab)&&three.some(j=>j!==tab&&val('b'+j).toLowerCase()===val('b'+tab).toLowerCase()))message='You already entered that title. Compare another book.';
@@ -385,7 +385,7 @@ function contents(){
  if(current>=4||view.startsWith('phase-'))modal.querySelector(current>=4?'.here':'a[href="#'+view+'"]')?.scrollIntoView({block:'center'});
 }
 function chapterLinks(){
- return '<div class="chapters">'+[[0,'Welcome'],[66,'Three phases'],[125,'Why strangers buy']].map(([s,t])=>'<button data-seek="'+s+'"><span>'+clock(s)+'</span>'+t+'</button>').join('')+'</div>';
+ return '<div class="chapters">'+[[0,'Welcome'],[69.55,'Three phases'],[120.78,'Why strangers buy']].map(([s,t])=>'<button data-seek="'+s+'"><span>'+clock(s)+'</span>'+t+'</button>').join('')+'</div>';
 }
 function monitor(video){
  const pos=Number(a.position)||0;
@@ -411,7 +411,7 @@ function monitor(video){
 }
 let startWatching=false;
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-syllabus]')){contents();return}
+ if(e.target.closest('[data-syllabus]')){contents();if(e.target.closest('.summary')){const next=modal.querySelector('details.future');next.open=true;next.scrollIntoView({block:'center'});}return}
  if(e.target.closest('.watch'))startWatching=true;
  if(e.target.closest('dialog a[href]'))modal.close();
 });
